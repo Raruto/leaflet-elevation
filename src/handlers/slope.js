@@ -19,7 +19,9 @@ export function Slope() {
 			let dy    = this._data[i][this.options.yAttr] - this._data[i > 0 ? i - 1 : i][this.options.yAttr];
 			return dx !== 0 ? (dy / dx) * 100 : NaN; 
 		},
-		onPointAdded: (_, i) => {
+		onPointAdded: (_, i, point) => {
+			// no ascent or descent across a gap between two segments (see: handlers/distance.js)
+			if (!opts.bridgeGaps && point.meta.segmentStart) return;
 			let dz = this._data[i][this.options.yAttr] - this._data[i > 0 ? i - 1 : i][this.options.yAttr];
 			if (dz > 0)      this.track_info.ascent  = (this.track_info.ascent || 0) + dz;  // Total Ascent
 			else if (dz < 0) this.track_info.descent = (this.track_info.descent || 0) - dz; // Total Descent
