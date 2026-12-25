@@ -338,9 +338,11 @@ export const Elevation = L.Control.Elevation = class extends (L.version.startsWi
 		this.eleDiv = container;
 
 		this._loadModules(this.options.handlers).then(() => { // Inject here required modules (data handlers)
-			this._initChart(container);
+			const chartReady = this._initChart(container);
 			this._initButton(container);
 			this._initLayer(map);
+			return chartReady;
+		}).then(() => { // The chart listens to the track events: accept data only once it is there
 			this._modulesLoaded = true;
 			this.fire('modules_loaded');
 		});
@@ -822,7 +824,7 @@ export const Elevation = L.Control.Elevation = class extends (L.version.startsWi
 			if (opts._maxWidth > clientWidth) opts.width = clientWidth - 30;
 		}
 
-		Promise.resolve().then(() => {
+		return Promise.resolve().then(() => {
 
 			let chart = this._createChart();
 
@@ -1534,7 +1536,8 @@ export const Elevation = L.Control.Elevation = class extends (L.version.startsWi
 		});
 		chart._mask.querySelectorAll('.gap').forEach(node => node.remove());
 		chart._maskGaps.forEach((index, i) => {
-			if (i >= chart._maskGaps.length - 2) return;
+			// `_maskGaps` holds one pair per gap: [last point of a segment, first point of the next one]
+			if (i % 2 !== 0 || i + 1 >= chart._maskGaps.length) return;
 			const x1 = chart._x(chart._data[index][chart.options.xAttr]);
 			const x2 = chart._x(chart._data[chart._maskGaps[i + 1]][chart.options.xAttr]);
 			_.create('svg:rect', '', { x: x1, y: 0, width: x2 - x1, height: this._height(), class: 'gap', 'fill-opacity': 0.8, fill: 'black' }, chart._mask);
