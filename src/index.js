@@ -38,6 +38,7 @@ import * as _ from './utils.js';
 
 const Options = {
 	autofitBounds: true,
+	bridgeGaps: true,
 	autohide: false,
 	autohideMarker: true,
 	almostOver: true,
